@@ -4,10 +4,10 @@ data_utils.py
 Core utilities for loading, inspecting, evaluating data quality, and extracting
 stylometric features for PAN authorship attribution and generative AI detection.
 
-Designed to fulfill:
-- Point 1, 2, 8: Initial inspection (N, k, sample rows inspection)
-- Point 3, 4, 12: Data quality & integrity checks, missing value audit, class balance
-- Point 10, 11: Stylometric feature extraction foundations (TTR, punctuation, n-grams)
+Covers:
+- Initial inspection (N, k, sample rows inspection)
+- Data quality & integrity checks, missing value audit, class balance
+- Stylometric feature extraction foundations (TTR, punctuation, n-grams)
 """
 
 import json
@@ -135,7 +135,7 @@ def present_sample_records(
 ) -> List[Dict[str, Any]]:
     """
     Extract a clean, formatted sample of records showing author/model ID,
-    label, genre, and text preview (Points 1, 2, 8).
+    label, genre, and text preview.
     """
     path = Path(path)
     samples: List[Dict[str, Any]] = []
@@ -165,7 +165,7 @@ def evaluate_data_quality(
     expected_fields: Tuple[str, ...] = ("id", "text", "model", "label", "genre"),
 ) -> Dict[str, Any]:
     """
-    Evaluate overall data quality in a single streaming pass (Points 3, 4, 12).
+    Evaluate overall data quality in a single streaming pass.
 
     Checks:
     - Corrupted JSON lines (syntax decode errors)
@@ -271,7 +271,7 @@ def extract_exploratory_features(
     max_records: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    Extract key exploratory stylometric features and n-grams across classes (Point 10, 11).
+    Extract key exploratory stylometric features and n-grams across classes.
 
     Computes:
     - Text lengths (words and characters) separated by Human vs AI
@@ -388,7 +388,7 @@ if __name__ == "__main__":
     if not train_path:
         print("Default train.jsonl not found.")
     else:
-        print(f"=== INITIAL INSPECTION (Points 1, 2, 8) ===")
+        print(f"=== INITIAL INSPECTION ===")
         stats = inspect_dataset_structure(train_path)
         print(f"Dataset path: {stats['path']}")
         print(f"Total records (N): {stats['total_records_N']:,}")
@@ -396,14 +396,14 @@ if __name__ == "__main__":
         print(f"Candidate authors / models (k): {stats['k_models_authors']}")
         print(f"Genres (k): {stats['k_genres']} -> {stats['genre_distribution']}")
 
-        print(f"\n=== SAMPLE ROWS (Points 1, 2, 8) ===")
+        print(f"\n=== SAMPLE ROWS ===")
         samples = present_sample_records(train_path, n_samples=2)
         for s in samples:
             print(f"[{s['sample_index']}] ID: {s['id']} | Author/Model: {s['author_model']} | Label: {s['label_name']} | Genre: {s['genre']}")
             print(f"    Words: {s['total_words']} | Chars: {s['total_chars']}")
             print(f"    Preview: \"{s['text_preview']}\"")
 
-        print(f"\n=== DATA QUALITY & INTEGRITY (Points 3, 4, 12) ===")
+        print(f"\n=== DATA QUALITY & INTEGRITY ===")
         dq = evaluate_data_quality(train_path)
         print(f"Parsed records: {dq['total_records_parsed']} / {dq['total_lines_read']}")
         print(f"Corrupted lines: {dq['corrupted_lines']}")

@@ -1,9 +1,14 @@
 """
 main.py
 -------
-Execution pipeline for:
-- Stage 1: Data Understanding & Exploratory Analysis (Points 1, 2, 3, 4, 8, 10, 11, 12)
-- Stage 2: Baseline Feature Extraction into Vector Space (Points 6, 7)
+End-to-end pipeline orchestrator:
+- Stage 1:  Data understanding, quality audit & exploratory analysis
+- Stage 2:  Sample vector-space extraction (quick sanity check)
+- Stage 3:  Correlation matrix, collinearity & predictive power (aliases: 9, 13)
+- Stage 10: Feature distributions across the dataset and per author/model
+- Stage 4:  Full-corpus feature extraction & caching (Train + Val)
+- Stage 5:  Feature influence on the output (univariate, multivariate, ablation)
+- Stage 6:  Dual-task baseline models (binary detection + 23-class attribution)
 """
 
 import argparse
@@ -33,7 +38,7 @@ from src.feature_extraction import (
 )
 
 
-def run_punto_uno_pipeline():
+def run_stage1_data_understanding():
     from src.visualization import (
         plot_binary_class_balance,
         plot_author_model_distribution,
@@ -45,7 +50,7 @@ def run_punto_uno_pipeline():
     start_time = time.time()
     print("=" * 75)
     print("   PAN AUTHORSHIP ATTRIBUTION & GENERATIVE AI DETECTION")
-    print("   STAGE 1: DATA UNDERSTANDING & EXPLORATORY ANALYSIS (DAYS 1-2)")
+    print("   STAGE 1: DATA UNDERSTANDING & EXPLORATORY ANALYSIS")
     print("=" * 75)
 
     figures_dir = ROOT_DIR / "reports" / "figures"
@@ -59,7 +64,7 @@ def run_punto_uno_pipeline():
         print(f"[ERROR] Training dataset not found in data/raw/*/")
         return
 
-    print(f"\n[1] INITIAL INSPECTION (Points 1, 2, 8)")
+    print(f"\n[1] INITIAL INSPECTION")
     print(f" -> Train Dataset: {train_path.name}")
     train_stats = inspect_dataset_structure(train_path)
     N_train = train_stats["total_records_N"]
@@ -79,8 +84,8 @@ def run_punto_uno_pipeline():
         print(f"    * Total Validation Records (N): {N_val:,}")
         print(f"    * Grand Total Records (Train + Val): {N_train + N_val:,}")
 
-    # 2. Present Sample Rows (Point 1, 2, 8)
-    print(f"\n[2] SAMPLE ROW PRESENTATION (Points 1, 2, 8)")
+    # 2. Present Sample Rows
+    print(f"\n[2] SAMPLE ROW PRESENTATION")
     samples = present_sample_records(train_path, n_samples=3)
     for s in samples:
         print(f" --- Sample #{s['sample_index']} ---")
@@ -89,8 +94,8 @@ def run_punto_uno_pipeline():
         print(f"  Length: {s['total_words']} words ({s['total_chars']} chars)")
         print(f"  Raw Text Preview: \"{s['text_preview']}\"\n")
 
-    # 3. Data Quality & Integrity Audit (Points 3, 4, 12)
-    print(f"[3] DATA QUALITY & INTEGRITY AUDIT (Points 3, 4, 12)")
+    # 3. Data Quality & Integrity Audit
+    print(f"[3] DATA QUALITY & INTEGRITY AUDIT")
     dq = evaluate_data_quality(train_path)
     print(f"  * Lines Processed: {dq['total_lines_read']:,} (Parsed: {dq['total_records_parsed']:,})")
     print(f"  * Corrupted Lines (JSON errors): {dq['corrupted_lines']}")
@@ -101,8 +106,8 @@ def run_punto_uno_pipeline():
     print(f"  * Word Count Extremes: Min={dq['min_word_count']}, Max={dq['max_word_count']}, Mean={dq['mean_word_count']}")
     print(f"  * Quality Status: {dq['data_integrity_status']}")
 
-    # 4. Stylometric & Exploratory Feature Extraction (Points 10, 11)
-    print(f"\n[4] STYLOMETRIC & EXPLORATORY FEATURE EXTRACTION (Points 10, 11)")
+    # 4. Stylometric & Exploratory Feature Extraction
+    print(f"\n[4] STYLOMETRIC & EXPLORATORY FEATURE EXTRACTION")
     print("  -> Computing Type-Token Ratio, Punctuation Density, and N-grams...")
     feature_results = extract_exploratory_features(train_path)
     summary = feature_results["summary_statistics"]
@@ -119,7 +124,7 @@ def run_punto_uno_pipeline():
     print(f"  {'Avg Word Length (chars)':<25} | {summary['Human']['mean_avg_word_len']:<18} | {summary['AI']['mean_avg_word_len']:<18}")
     print("  " + "-" * 65)
 
-    # 5. Visualizations Generation (Points 4, 10, 12, 13)
+    # 5. Visualizations Generation
     print(f"\n[5] GENERATING CHARTS & DELIVERABLES (reports/figures/)")
 
     p1 = plot_binary_class_balance(train_stats["label_distribution"], figures_dir / "class_balance_binary.png")
@@ -158,14 +163,14 @@ def run_punto_uno_pipeline():
 
 def run_baseline_extraction_pipeline(max_records: int = 1000):
     """
-    Executes Baseline Extraction (Points 6, 7):
+    Executes Baseline Extraction:
     Transforms raw texts into a numerical vector space based on features
     identified in the literature review.
     """
     start_time = time.time()
     print("=" * 75)
     print("   PAN AUTHORSHIP ATTRIBUTION & GENERATIVE AI DETECTION")
-    print("   STAGE 2: BASELINE VECTOR SPACE EXTRACTION (POINTS 6, 7)")
+    print("   STAGE 2: BASELINE VECTOR SPACE EXTRACTION")
     print("=" * 75)
 
     train_path = find_default_train_path()
@@ -209,7 +214,7 @@ def run_baseline_extraction_pipeline(max_records: int = 1000):
     total_dims = len(feature_names)
     sparsity = 100.0 * (1.0 - (X.nnz / (X.shape[0] * X.shape[1])))
 
-    print(f"\n[3] NUMERICAL VECTOR SPACE SUMMARY (Points 6, 7)")
+    print(f"\n[3] NUMERICAL VECTOR SPACE SUMMARY")
     print(f"  * Resulting Feature Matrix Shape: {X.shape[0]:,} rows x {X.shape[1]:,} dimensions")
     print(f"  * Matrix Representation: {type(X).__name__} (Compressed Sparse Row)")
     print(f"  * Sparsity: {sparsity:.2f}% (Dense values: {X.nnz:,})")
@@ -248,7 +253,7 @@ def run_baseline_extraction_pipeline(max_records: int = 1000):
 
 def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
     """
-    Executes Correlation Matrix & Predictive Power Analysis (Points 9, 13):
+    Executes Correlation Matrix & Predictive Power Analysis:
     1. Derives custom features (word-to-sentence ratio, punctuation density, expressive ratios, etc.)
     2. Calculates empirical Pearson correlation with target output y (Human=0, AI=1) to demonstrate predictive power.
     3. Analyzes inter-feature collinearity (|r| >= 0.60) to detect variables measuring the same underlying construct.
@@ -259,7 +264,7 @@ def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
     start_time = time.time()
     print("=" * 75)
     print("   PAN AUTHORSHIP ATTRIBUTION & GENERATIVE AI DETECTION")
-    print("   CORRELATION MATRIX, COLLINEARITY & PREDICTIVE POWER (POINTS 9, 13)")
+    print("   CORRELATION MATRIX, COLLINEARITY & PREDICTIVE POWER")
     print("=" * 75)
 
     import pandas as pd
@@ -276,7 +281,7 @@ def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
         print(f"[ERROR] Training dataset not found in data/raw/*/")
         return
 
-    print(f"\n[1] STREAMING RECORDS FOR CORRELATION MATRIX (POINTS 9, 13)")
+    print(f"\n[1] STREAMING RECORDS FOR CORRELATION MATRIX")
     texts = []
     targets = []
     authors = []
@@ -302,7 +307,7 @@ def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
 
     # Focus subset containing all newly derived custom features and primary stylometric anchors
     key_features = [
-        # Points 9, 13 custom derived:
+        # Custom derived features:
         "ratio_word_to_sentence_len",
         "punct_density",
         "syntactic_pause_ratio",
@@ -360,7 +365,7 @@ def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
     plot_correlation_heatmap(
         corr_matrix,
         heatmap_path,
-        title="Stylometric Feature Collinearity & Target Correlation Matrix (Points 9, 13)",
+        title="Stylometric Feature Collinearity & Target Correlation Matrix",
     )
     print(f"  [+] Saved: {heatmap_path.name}")
 
@@ -368,12 +373,12 @@ def run_correlation_matrix_pipeline(n_samples: Optional[int] = None):
     plot_feature_predictive_power(
         target_corr,
         ranking_path,
-        title="Feature Predictive Power Regarding Target Output y (Points 9, 13)",
+        title="Feature Predictive Power Regarding Target Output y",
     )
     print(f"  [+] Saved: {ranking_path.name}")
 
     total_elapsed = time.time() - start_time
-    print(f"\nPoints 9 & 13 successfully completed in {total_elapsed:.2f}s!")
+    print(f"\nCorrelation analysis successfully completed in {total_elapsed:.2f}s!")
     print("=" * 75)
     return corr_matrix
 
@@ -383,9 +388,9 @@ run_point_13_advanced_derivation = run_correlation_matrix_pipeline
 
 
 
-def run_point_10_feature_distributions(n_samples: Optional[int] = None):
+def run_feature_distributions_pipeline(n_samples: Optional[int] = None):
     """
-    Executes Feature Distributions (Point 10):
+    Executes Feature Distributions:
     1. Generates histograms and KDE distribution plots showing key features (X) across the entire dataset.
     2. Generates comparative boxplots showing key features (X) broken down among different candidate authors (Human vs AI models).
     3. Exports publication-quality figures:
@@ -395,7 +400,7 @@ def run_point_10_feature_distributions(n_samples: Optional[int] = None):
     start_time = time.time()
     print("=" * 75)
     print("   PAN AUTHORSHIP ATTRIBUTION & GENERATIVE AI DETECTION")
-    print("   FEATURE DISTRIBUTIONS ACROSS DATASET & AUTHORS (POINT 10)")
+    print("   FEATURE DISTRIBUTIONS ACROSS DATASET & AUTHORS")
     print("=" * 75)
 
     import pandas as pd
@@ -412,7 +417,7 @@ def run_point_10_feature_distributions(n_samples: Optional[int] = None):
         print(f"[ERROR] Training dataset not found in data/raw/*/")
         return
 
-    print(f"\n[1] STREAMING RECORDS FOR POINT 10 FEATURE DISTRIBUTIONS")
+    print(f"\n[1] STREAMING RECORDS FOR FEATURE DISTRIBUTIONS")
     texts = []
     models = []
     labels = []
@@ -470,11 +475,11 @@ def run_point_10_feature_distributions(n_samples: Optional[int] = None):
         print(f"  {m:<20} | {sub['ttr'].mean():<8.3f} | {sub['avg_word_len'].mean():<10.3f} | {sub['punct_density'].mean():<10.4f} | {sub['functional_lexical_ratio'].mean():<12.3f} | {sub['avg_sentence_len'].mean():<10.2f}")
     print("  " + "-" * 85)
 
-    print(f"\n[5] GENERATING POINT 10 DELIVERABLES (reports/figures/)")
+    print(f"\n[5] GENERATING FEATURE DISTRIBUTION DELIVERABLES (reports/figures/)")
     p1 = plot_feature_distributions_entire_dataset(
         df,
         figures_dir / "feature_distributions_entire_dataset.png",
-        title="Key Feature Distributions Across Entire Dataset (Point 10)",
+        title="Key Feature Distributions Across Entire Dataset",
     )
     print(f"  [+] Saved: {p1.name}")
 
@@ -482,12 +487,12 @@ def run_point_10_feature_distributions(n_samples: Optional[int] = None):
         df,
         figures_dir / "feature_distributions_by_author.png",
         top_k_authors=11,
-        title="Key Feature Distributions Among Candidate Authors & Models (Point 10)",
+        title="Key Feature Distributions Among Candidate Authors & Models",
     )
     print(f"  [+] Saved: {p2.name}")
 
     total_elapsed = time.time() - start_time
-    print(f"\nPoint 10 successfully completed in {total_elapsed:.2f}s!")
+    print(f"\nFeature distributions successfully completed in {total_elapsed:.2f}s!")
     print(f"Figures exported to: {figures_dir}")
     print("=" * 75)
     return df
@@ -726,10 +731,10 @@ def main():
     max_rec = None if args.records == 0 else args.records
 
     if args.stage in ["1", "all"]:
-        run_punto_uno_pipeline()
+        run_stage1_data_understanding()
 
     if args.stage in ["10", "all"]:
-        run_point_10_feature_distributions(n_samples=max_rec)
+        run_feature_distributions_pipeline(n_samples=max_rec)
 
     if args.stage in ["3", "9", "13", "all"]:
         run_correlation_matrix_pipeline(n_samples=max_rec)

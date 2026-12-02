@@ -3,7 +3,7 @@ feature_extraction.py
 ---------------------
 Transform raw texts into a numerical vector space for Authorship Attribution
 and Generative AI Detection, implementing the feature families identified
-in the literature review (Points 6, 7).
+in the literature review.
 
 Feature Families Extracted:
 1. Stylometric & Lexical Richness Features:
@@ -91,7 +91,7 @@ class StylometricFeatureExtractor(BaseEstimator, TransformerMixin):
         "dash_density",
         "quote_density",
         "parenthesis_density",
-        # Point 13 Advanced Custom Derived Features:
+        # Advanced Custom Derived Features:
         "ratio_word_to_sentence_len",
         "syntactic_pause_ratio",
         "expressive_punct_ratio",
@@ -183,7 +183,7 @@ class StylometricFeatureExtractor(BaseEstimator, TransformerMixin):
         quote_density = (text.count('"') + text.count("'") + text.count("“") + text.count("”")) / total_chars
         paren_density = (text.count("(") + text.count(")") + text.count("[") + text.count("]")) / total_chars
 
-        # 4. Point 13: Advanced Custom Derived Features
+        # 4. Advanced Custom Derived Features
         ratio_word_to_sentence_len = avg_word_len / max(avg_sentence_len, 0.001)
         syntactic_pause_ratio = text.count(",") / max(sentence_count, 1)
         expressive_punct = (
@@ -227,7 +227,7 @@ class StylometricFeatureExtractor(BaseEstimator, TransformerMixin):
             dash_density,
             quote_density,
             paren_density,
-            # Point 13 Derived:
+            # Derived ratios:
             ratio_word_to_sentence_len,
             syntactic_pause_ratio,
             expressive_punct_ratio,

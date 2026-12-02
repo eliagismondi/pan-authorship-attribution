@@ -4,7 +4,7 @@ visualization.py
 Publication-quality visualizations for Exploratory Data Analysis (EDA) of
 PAN Authorship Attribution and Generative AI Detection dataset.
 
-Generates the required charts specified in 'Punto 1':
+Generates the following charts:
 1. Class Balance:
    - Binary distribution (Human vs. AI-Generated)
    - Candidate authors / generative models distribution (k=23)
@@ -61,7 +61,7 @@ def plot_binary_class_balance(
     title: str = "Dataset Class Balance: Human vs AI-Generated Texts",
 ) -> Path:
     """
-    Generate bar chart for binary class balance (Points 4, 12).
+    Generate bar chart for binary class balance.
     Includes counts and percentage annotations on top of each bar.
     """
     output_path = Path(output_path)
@@ -108,7 +108,7 @@ def plot_author_model_distribution(
 ) -> Path:
     """
     Generate horizontal bar chart showing text counts for each candidate author/model.
-    Highlights Human vs different AI architectures (Points 1, 4).
+    Highlights Human vs different AI architectures.
     """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -301,7 +301,6 @@ def plot_stylometric_distributions(
     1. Type-Token Ratio (TTR / Lexical Richness)
     2. Punctuation Density
     3. Average Word Length
-    (Fulfills Punto 1 Stylometric Feature Analysis).
     """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -399,7 +398,7 @@ def plot_top_ngrams(
 def plot_correlation_heatmap(
     corr_df,
     output_path: Path,
-    title: str = "Stylometric Feature Collinearity & Target Correlation Matrix (Points 9, 13)",
+    title: str = "Stylometric Feature Collinearity & Target Correlation Matrix",
 ) -> Path:
     """
     Generate a publication-ready correlation heatmap showing:
@@ -446,7 +445,7 @@ def plot_correlation_heatmap(
 def plot_feature_predictive_power(
     target_corr,
     output_path: Path,
-    title: str = "Feature Predictive Power Regarding Target Output y (Points 9, 13)",
+    title: str = "Feature Predictive Power Regarding Target Output y",
 ) -> Path:
     """
     Generate horizontal bar chart showing each feature's correlation (predictive power)
@@ -507,10 +506,10 @@ def plot_feature_distributions_entire_dataset(
     df,
     output_path: Path,
     features: Optional[List[Tuple[str, str, str]]] = None,
-    title: str = "Key Feature Distributions Across the Entire Dataset (Point 10)",
+    title: str = "Key Feature Distributions Across the Entire Dataset",
 ) -> Path:
     """
-    Generate histograms with KDE density estimation and statistical summaries (Point 10)
+    Generate histograms with KDE density estimation and statistical summaries
     to show the distribution of key features (X) across the entire dataset.
     """
     import numpy as np
@@ -1076,11 +1075,11 @@ def plot_feature_distributions_by_author(
     output_path: Path,
     features: Optional[List[Tuple[str, str, str]]] = None,
     top_k_authors: int = 11,
-    title: str = "Feature Distributions Among Different Candidate Authors / LLM Models (Point 10)",
+    title: str = "Feature Distributions Among Different Candidate Authors / LLM Models",
 ) -> Path:
     """
     Generate publication-ready boxplots comparing key feature distributions (X)
-    broken down among candidate authors (Human vs individual generative AI models) (Point 10).
+    broken down among candidate authors (Human vs individual generative AI models).
     """
     import numpy as np
     output_path = Path(output_path)
